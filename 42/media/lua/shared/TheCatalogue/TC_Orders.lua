@@ -369,6 +369,31 @@ end
      charging them a cancellation fee for the mod's own inability to spawn an item
      would be punishing them for our problem.
 ]]
+--[[ Can this fullType still be turned into the thing that was paid for?
+
+     getScriptManager():FindItem used to be the whole test, and it is not enough for
+     furniture. It resolves a "Moveables.<sprite>" id for ANY sprite -- that prefix is
+     special-cased by the engine, which is the only reason furniture can be bought at all
+     -- so it says yes to a sprite the game no longer lets anyone pick up.
+
+     42.23 made that real. Four ladders lost IsMoveAble, becoming fixed climbable ladders,
+     and the grindstone sprite was removed outright. An order for one of them placed on
+     42.22 and landing on 42.23 would have passed FindItem and arrived as a Moveable that
+     cannot be placed, or as nothing -- paid for either way.
+
+     So furniture is asked of the generated table instead, which is rebuilt from the
+     game's own tile definitions and lists exactly what the installed build still lets you
+     pick up. Anything else keeps the script-manager test. An order that fails is refunded
+     in full by the caller, which is the behaviour this function exists to reach. ]]
+function TC.canDeliver(fullType)
+    if not fullType then return false end
+
+    local sprite = TC.furnitureSprite(fullType)
+    if sprite then return TC.furnitureRow(sprite) ~= nil end
+
+    return getScriptManager():FindItem(fullType) ~= nil
+end
+
 function TC.deliverDueOrders(player)
     if not player then return 0, 0 end
 
@@ -395,7 +420,7 @@ function TC.deliverDueOrders(player)
             -- appears with an explanation.
             local ok = true
             for _, l in ipairs(order.lines or {}) do
-                if not getScriptManager():FindItem(l.fullType) then
+                if not TC.canDeliver(l.fullType) then
                     ok = false
                 end
             end

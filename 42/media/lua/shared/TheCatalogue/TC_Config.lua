@@ -118,7 +118,7 @@ local DEFAULTS = {
 
     --[[ How many lines the company carries on any given day.
 
-         100 of 6,017, redrawn every morning and the same all day. A warehouse with no
+         100 of 6,013, redrawn every morning and the same all day. A warehouse with no
          suppliers left has what came in, not a full catalogue, and a shelf that changes
          gives the window a reason to be opened tomorrow.
 
@@ -325,7 +325,7 @@ end
      A plain print rather than TC.log, because TC.log is gated behind the DebugLogging
      sandbox option and this line has to be there whether or not anyone turned it on.
      tools/check.sh verifies the string against mod.info, so it cannot drift. ]]
-TC.VERSION = "0.16.0-beta"
+TC.VERSION = "0.16.1-beta"
 print("[The Catalogue] " .. TC.VERSION .. " loaded")
 -- ---------------------------------------------------------------------------
 -- Logging

@@ -139,7 +139,7 @@ Kept here so nothing on the list gets proposed twice:
     at it, spending a bank balance and never touching a note
   - Internet Banking: a wrecked ATM cloned onto a disc, installed with a card
     reader, giving balance, statement and transfers at a computer
-  - Furniture, both ways: 1,119 pieces generated from the game's own tile
+  - Furniture, both ways: 1,114 pieces generated from the game's own tile
     definitions and sold as placeable moveables, and yours sold back either by
     carrying it in or by right-clicking the piece where it stands. Priced per
     category rather than per piece, because the study prices items and a sofa
@@ -164,7 +164,7 @@ Kept here so nothing on the list gets proposed twice:
   - A weekly supply cap on the dearer half of the catalogue -- see item 3 above
     for the part of that idea still outstanding
 
-  - A shelf that rotates daily: 100 of the 6,017 lines on sale on any given day,
+  - A shelf that rotates daily: 100 of the 6,013 lines on sale on any given day,
     drawn at random and DERIVED from the day number rather than stored, so a
     reload cannot hand the player a different shelf than the one they were
     reading. Out-of-stock lines stay visible, greyed, so the catalogue is still

@@ -3214,6 +3214,7 @@ TheCatalogue.PRICE_TABLE = {
     ["Base.Note"] = 1,
     ["Base.Notebook"] = 7,
     ["Base.Notepad"] = 7,
+    ["Base.NutritionistMag"] = 2,
     ["Base.NutsBolts"] = 2,
     ["Base.Oatmeal"] = 5,
     ["Base.OatsRaw"] = 4,

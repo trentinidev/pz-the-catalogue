@@ -587,7 +587,7 @@ function TC_BuyWindow:startPurchase(rush)
     local total = unit * self.quantity
     if rush then total = total + TC.rushSurcharge(total) end
 
-    if not getScriptManager():FindItem(entry.fullType) then
+    if not TC.canDeliver(entry.fullType) then
         TC.warn("refused purchase: unknown item %s", tostring(entry.fullType))
         self:setMessage(getText("IGUI_TC_ItemUnavailable"), true)
         return
@@ -648,7 +648,7 @@ function TC_BuyWindow:onOrderComplete(payload)
 
     -- Re-checked rather than trusted from before the action: seconds passed, and the
     -- player may have spent or dropped money in the meantime.
-    if not getScriptManager():FindItem(entry.fullType) then
+    if not TC.canDeliver(entry.fullType) then
         self:setMessage(getText("IGUI_TC_ItemUnavailable"), true)
         return
     end

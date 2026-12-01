@@ -10,11 +10,11 @@
      fullType "Moveables.<sprite>": it builds a Base.Moveable and reads the world
      sprite into it. A sprite name is therefore a complete address for a piece of
      furniture -- enough to price it, list it, and hand one over. TC_FurnitureTable.lua
-     holds 1,119 of them, generated from the game's own tile definitions.
+     holds 1,114 of them, generated from the game's own tile definitions.
 
      WHY THE PRICE IS PER CATEGORY. Every other price in this mod comes from the study,
      which priced items one at a time; the study never saw these, because they are not
-     items. Rather than invent 1,119 numbers, each piece carries a category and the
+     items. Rather than invent 1,114 numbers, each piece carries a category and the
      category carries the money. That means a shop counter costs the same as a kitchen
      counter, which is the price of the approach and was chosen deliberately.
 
@@ -62,7 +62,7 @@ local MOVEABLE_MODULE = "Moveables."
 
 --[[ Sprite -> row, built on first use.
 
-     Built lazily for the same reason the price index is: 1,119 rows is nothing to walk
+     Built lazily for the same reason the price index is: 1,114 rows is nothing to walk
      once and a waste to walk at load, when a session may never open the buy window. ]]
 local bySprite
 

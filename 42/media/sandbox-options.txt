@@ -195,7 +195,7 @@ option TheCatalogue.StockLimitMultiplier
     translation = TheCatalogue_StockLimitMultiplier,
 }
 
-/* How many of the catalogue's 6,017 lines the company actually has on the shelf on any
+/* How many of the catalogue's 6,013 lines the company actually has on the shelf on any
    given day. The selection is drawn at random, is the same all day, and changes every
    morning -- a warehouse with no suppliers left has what came in, not a full catalogue.
 

@@ -1,7 +1,7 @@
 --[[ The Catalogue -- what the company actually has on the shelf today.
 
      A mail-order company with one warehouse, no suppliers left and a county of looters
-     does not have 6,017 lines in stock. It has what came in. So the catalogue carries a
+     does not have 6,013 lines in stock. It has what came in. So the catalogue carries a
      selection that changes every day: a hundred items, drawn at random, the same hundred
      for the whole day and a different hundred tomorrow.
 

@@ -33,8 +33,8 @@ function TC.worldHours() return WORLD_HOURS end
 function TC.log() end
 function TC.buildIndex() end
 
--- A stand-in index of 6,017 entries, the size of the real one.
-local TOTAL = 6017
+-- A stand-in index of 6,013 entries, the size of the real one on 42.23.
+local TOTAL = 6013
 TC.entries = {}
 for i = 1, TOTAL do TC.entries[i] = { fullType = "Base.Item" .. i } end
 
@@ -94,7 +94,7 @@ for day = 0, 40 do
   local o = overlap(a, b)
   if o > worst then worst = o end
 end
--- 100 of 6,017 twice over: the expected overlap is 100*100/6017 = 1.7 items.
+-- 100 of 6,013 twice over: the expected overlap is 100*100/6013 = 1.7 items.
 check("consecutive days overlap by at most 8 of 100", worst <= 8, true)
 
 -- ===== no day produces a degenerate shelf =====

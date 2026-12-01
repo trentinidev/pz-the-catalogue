@@ -42,7 +42,7 @@ local HOURS_PER_WEEK = 7 * 24
          1 per week      >= $5,000    bars, generators, ham radios, rifles --     15 ids
          3 per week      >= $1,000    handguns, shotguns, the costly middle --    86 ids
          10 per week     >= $250      tools, optics, the useful middle --        466 ids
-         uncapped        under $250   ammunition, food, materials, nails --    4,331 ids
+         uncapped        under $250   ammunition, food, materials, nails --    4,332 ids
 
      So nothing a player buys by the handful is ever capped, and nothing that would settle
      a problem outright is ever bought by the handful. ]]

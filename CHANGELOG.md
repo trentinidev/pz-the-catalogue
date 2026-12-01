@@ -13,6 +13,77 @@ release behind it; everything above that line was development in the open.
 
 ---
 
+## 0.16.1-beta — 2026-12-01
+
+Brought up to **Project Zomboid 42.23.0 RC1**, the pre-release branch. The patch notes
+were read first, and then — because patch notes are a summary and not a manifest — every
+item id, sprite, loot container, model, sound, tag, recipe input and engine method this mod
+names was checked against an installed copy, the same audit 0.13.1 ran against 42.20.4.
+
+Most of it came back unchanged. Four things did not.
+
+### Fixed: five pieces of furniture the game no longer lets anyone pick up
+42.23 took `IsMoveAble` off four ladders — the sewer, wooden, steel and railroad ones are
+fixed climbable ladders now — and removed the grindstone sprite (`crafted_03_120`) outright.
+Regenerating the furniture table from the new tile definitions dropped all five, which is
+the generator doing its job: selling one would have delivered a Moveable that cannot be
+placed. The catalogue lists 1,114 pieces, not 1,119.
+
+**And an order already paid for one of them would have lost the money.** Delivery checked
+that a line could still be made with `getScriptManager():FindItem`, which resolves a
+`Moveables.<sprite>` id for any sprite at all — that prefix is special-cased by the engine,
+which is the only reason furniture can be bought in the first place — so it said yes to a
+ladder nobody can pick up. An order placed on 42.22 and landing on 42.23 would have arrived
+as an unplaceable Moveable, or as nothing.
+
+`TC.canDeliver` asks furniture of the generated table instead, which lists exactly what the
+installed build still lets you pick up; anything else keeps the script-manager test. A line
+that fails it refunds the whole order in full, as an undeliverable order always has. The
+buy window and the cart ask the same question at checkout, so a cart saved before the
+update is refused at the till rather than refunded a day later.
+
+This is general, not a special case for five sprites: it is what now happens to any paid
+order for something a future patch, or a removed mod, takes out of the game.
+
+### Added: the one new item
+`Base.NutritionistMag` — *Magazine: Eating Right*, the recipe magazine 42.23 added to stand
+in for the Nutritionist trait. Priced in the study at **$2**, the same as every other
+recipe magazine in it, including the herbalism one, which is its closest analogue: the
+study prices a magazine by its 1993 cover price and not by what it teaches. Without a row it
+would have fallen through to the runtime formula, which prices other mods' items and has no
+business guessing at a vanilla one.
+
+The patch notes call it "Eating Well"; the game's own `ItemName.json` says "Eating Right",
+and the study follows the game.
+
+### Changed: the tile definitions moved
+42.23 moved `newtiledefinitions.tiles.txt` from `media/` into `media/tile_definitions/`.
+`tools/gen_furniture.sh` now tries the new location first and the old one second, so it
+works against either install.
+
+### Checked against 42.23 and unchanged
+- All 22 loot containers the catalogue and the blank disc spawn in, despite the patch's
+  "rebalanced location-based loot distributions".
+- All 4,898 previously priced ids still exist; the only id the game added is the magazine.
+- The four ATM sprites.
+- 137 engine methods, every one still present in the build's own Lua.
+- The reach list behind `SpendFromContainers` — still the loot page's `backpacks`, still
+  with the same lock test on player-built crates. The patch fixed **"access to container
+  contents through open windows without being able to reach them"**, and because the mod
+  reads the game's own list rather than drawing a radius of its own, that fix applies to
+  paying out of containers too, with no change here.
+- The mod id against 42.23's new Mod Storage naming rule (letters, digits, single `-` `.`
+  or `_` separators): `TheCatalogue` passes, so there is no startup warning.
+- Every vanilla item, model, sound and tag the item script names, the recipe syntax it
+  uses, the three bound papers still carrying `PageToWrite`, and `UnbundleMoney` still
+  yielding 100 notes.
+
+`versionMin` stays at 42.20.0. Nothing above needs 42.23 to work — on an older build the
+five pieces are simply not sold and the magazine is simply never seen — and raising it would
+lock out everyone on the stable branch.
+
+---
+
 ## 0.16.0-beta — 2026-10-11
 
 ### Added: the shelf rotates every day

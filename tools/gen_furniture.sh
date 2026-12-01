@@ -19,7 +19,8 @@
 # of sprites and a property read each, on the first open of the buy window, for data
 # that only changes when the game does. This is the same trade the price table makes.
 #
-# SOURCE. media/newtiledefinitions.tiles.txt in the game install -- the text twin of
+# SOURCE. newtiledefinitions.tiles.txt in the game install -- media/tile_definitions/
+# since 42.23, media/ before it -- the text twin of
 # the .tiles binary the game actually loads. It is 6.8 MB and is NOT vendored here: it
 # belongs to the build. Pass its path if your install is not the Steam default.
 #
@@ -52,12 +53,22 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
-SOURCE="${1:-/s/SteamLibrary/steamapps/common/ProjectZomboid/media/newtiledefinitions.tiles.txt}"
+# 42.23 moved the tile definitions from media/ into media/tile_definitions/. Both
+# places are tried, newest first, so this keeps working against an older install.
+GAME="/s/SteamLibrary/steamapps/common/ProjectZomboid"
+if [ -n "${1:-}" ]; then
+    SOURCE="$1"
+elif [ -f "$GAME/media/tile_definitions/newtiledefinitions.tiles.txt" ]; then
+    SOURCE="$GAME/media/tile_definitions/newtiledefinitions.tiles.txt"
+else
+    SOURCE="$GAME/media/newtiledefinitions.tiles.txt"
+fi
 OUT="42/media/lua/shared/TheCatalogue/TC_FurnitureTable.lua"
 
 [ -f "$SOURCE" ] || {
     echo "missing $SOURCE" >&2
-    echo "pass the path to the game's media/newtiledefinitions.tiles.txt" >&2
+    echo "pass the path to the game's newtiledefinitions.tiles.txt -- in" >&2
+    echo "media/tile_definitions/ since 42.23, in media/ before that" >&2
     exit 1
 }
 

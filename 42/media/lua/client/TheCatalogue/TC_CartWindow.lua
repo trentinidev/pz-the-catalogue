@@ -261,7 +261,7 @@ function TC_CartWindow:startCheckout(rush)
     end
 
     for _, line in ipairs(cart) do
-        if not getScriptManager():FindItem(line.fullType) then
+        if not TC.canDeliver(line.fullType) then
             TC.warn("cart refused: unknown item %s", tostring(line.fullType))
             self:setMessage(getText("IGUI_TC_ItemUnavailable"), true)
             return

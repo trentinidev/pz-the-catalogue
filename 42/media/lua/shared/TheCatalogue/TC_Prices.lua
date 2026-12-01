@@ -391,7 +391,7 @@ function TC.buildIndex()
          Base.Moveable carrying the sprite. So the loop above sees ONE entry called
          "Moveable" standing for every piece of furniture in Knox County, and buying it
          hands over a Moveable with no sprite in it, which cannot be placed. That entry
-         is dropped by TC.EXCLUDED_ITEMS and these 1,119 stand in its place.
+         is dropped by TC.EXCLUDED_ITEMS and these 1,114 stand in its place.
 
          The fullType is "Moveables." .. sprite, which the engine's InventoryItemFactory
          reads directly, so these behave like any other fullType everywhere downstream --
@@ -468,7 +468,7 @@ end
 
      ONE INSTANCE, FOR ONE ROW. Perishability lives on the InventoryItem and not on the
      ScriptItem the index walks -- vanilla's own Lua never reads it off a script, so there
-     is no getter here worth betting on. Building an instance for all 4,898 rows is exactly
+     is no getter here worth betting on. Building an instance for all 4,899 rows is exactly
      the cost the header of this file refuses to pay; building one for the row the player
      has actually selected is nothing, and it is the same trade TC.entryIcon makes.
 
@@ -828,7 +828,7 @@ local function rawValue(item, visited)
              the sprite FIRST is what stops the exclusion from swallowing the sofa along
              with it.
 
-             Three answers, in order. The sprite, for the 1,119 pieces the catalogue
+             Three answers, in order. The sprite, for the 1,114 pieces the catalogue
              lists. Then the item's own fullType, which is what the 340 pieces the game
              ships AS items have and what keeps their study prices. Then the Misc rate,
              for a tile from a mod that this build has never seen -- unlisted furniture
