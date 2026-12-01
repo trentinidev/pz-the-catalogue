@@ -2,65 +2,106 @@ module Catalogue
 {
     imports { Base }
 
-    /* The book on the ground: OUR OWN mesh now, wearing our own cover.
+    /* The book, drawn by an artist rather than generated -- closed on the ground, open in
+       the hands. Both meshes share ONE texture: the cover, spine, fore-edge and the
+       two-page spread are all on the same 128 x 128 sheet, which is what finally lets the
+       held book be ours too instead of vanilla's re-skinned catalogue.
 
-       It re-skinned vanilla's WorldItems/Catalogue until 0.10.2-beta, on the reasoning
-       that nothing about this item needed a shape vanilla did not already have. That held
-       right up until there was a modelled one to use.
+       WHY 0.00492, and why it is not a guess.
 
-       WHY THE SCALE IS 0.0041 AND NOT 0.125, which is the whole story of this block.
+       Every mesh in this mod is in one convention, the one ShopCatalogue.fbx was in when it
+       was confirmed at 0.0041: Y up, base at Y = 0, UnitScaleFactor 1, Model node scaled
+       2.54 and nothing else. Vanilla's meshes are in another -- UnitScaleFactor 30.48 and a
+       node scale of 0.0833 -- and the two meet at a factor of 30.48 (it is also 2.54 over
+       0.0833, which is why the number keeps turning up). So:
 
-       The first attempt kept vanilla's 0.125, on measured evidence: both meshes are the
-       same book to within a fifth of a millimetre.
+           this mod's scale  =  vanilla's scale for the same-size mesh  /  30.48
 
-           vanilla WorldItems/Catalogue   14.7409 x 21.4300 x 0.7975
-           ours    ShopCatalogue          14.7200 x 21.4200 x 0.8400
+       The artist built the closed book on vanilla's hardback: its width is
+       BookFancy_Closed's to the fourth decimal place, 16.3223. Vanilla draws that mesh at
+       0.15, and 0.15 / 30.48 = 0.00492. The book on the ground is therefore exactly the
+       size of a vanilla hardback, and thicker than the old catalogue on purpose -- that
+       was the artist's call, not a scale error.
 
-       In game it came out the size of a swimming pool. THE BOUNDING BOX IS NOT THE WHOLE
-       ANSWER, and that is the lesson: an FBX also carries a UnitScaleFactor, and PZ applies
-       it. Every vanilla mesh is exported at 30.48 -- the number of centimetres in a foot --
-       and this one came out of Blender at 1.0.
+       The open book uses the same number, because it is the same book. At that scale its
+       spread comes to 3.73 of vanilla's units against 3.69 for vanilla's own open
+       catalogue, which is the cross-check that the arithmetic is right.
 
-           vanilla Catalogue          UnitScaleFactor 30.48
-           vanilla BookFancy_Closed   UnitScaleFactor 30.48
-           ours    ShopCatalogue      UnitScaleFactor  1.00
-
-       Same vertices, thirty times the size. So the scale that matches vanilla's is
-       0.125 / 30.48 = 0.0041, and that is what is written below.
-
-       THE CLEANER FIX IS AT THE OTHER END: re-export with the unit scale set so the file
-       says 30.48 like every vanilla mesh does, and then this line goes back to 0.125 and
-       agrees with the rest of the game. Until then the arithmetic lives here.
-
-       tools/fbx_bbox.ps1 reports both numbers now, because the box alone was the thing
-       that misled.
-
-       The texture is unchanged and still ours. The FBX references ShopCatalogueWorld.png
-       by name, so its UVs were built against the sheet tools/gen_art.ps1 produces --
-       columns 0..56 the cover, 57..63 the fore-edge. Do not edit that PNG by hand. */
-    model ShopCatalogueWorld
+       tools/fbx_normalize.pl put both files into that convention: it turned the open book
+       a quarter turn about the vertical (the artist's spread ran along the other axis from
+       vanilla's, which would have put the book in the hands sideways), and it cut the
+       artist's local disk paths out of every file. The closed book's geometry is
+       untouched. */
+    model TC_CatalogueWorld
     {
-        mesh = ShopCatalogue,
-        texture = TheCatalogue/ShopCatalogueWorld,
-        scale = 0.0041,
+        mesh = TC_Catalogue,
+        texture = TheCatalogue/TC_Catalogue,
+        scale = 0.00492,
+    }
+
+    model TC_CatalogueOpen
+    {
+        mesh = TC_CatalogueOpen,
+        texture = TheCatalogue/TC_Catalogue,
+        scale = 0.00492,
+    }
+
+    /* The three delivery crates, on the ground.
+
+       The artist's files came with Blender's object transform left on the node -- a -90
+       degree turn, a non-uniform scale and an offset -- over a unit cube centred on the
+       origin. Depending on whether the engine applies that node transform, the box would
+       have sat sunk halfway into the floor or floated off to one side, and nobody can know
+       which without a launch. tools/fbx_normalize.pl baked it into the vertices instead and
+       stood each crate on Y = 0, so the question no longer matters.
+
+       ONE scale for all three, so they keep the sizes the artist drew relative to each
+       other. 0.088 makes the 25 hold one and a quarter times the volume of vanilla's
+       Parcel_ExtraLarge, which carries 20; the other two follow from the artist's
+       proportions. In vanilla's units, footprint by height:
+
+           Parcel_ExtraLarge (vanilla)   3.53 x 2.79,  2.31 tall
+           TC_Parcel25                   3.38 x 3.38,  2.49 tall
+           TC_Parcel50                   3.38 x 3.38,  4.97 tall
+           TC_Parcel100                  6.85 x 6.95,  5.82 tall
+
+       The 100 is a pallet load and the artist drew it twice the size of the 25 in every
+       direction; at this scale it still fits well inside one tile. */
+    model TC_Parcel25
+    {
+        mesh = TC_Parcel25,
+        texture = TheCatalogue/TC_Parcel25,
+        scale = 0.088,
+    }
+
+    model TC_Parcel50
+    {
+        mesh = TC_Parcel50,
+        texture = TheCatalogue/TC_Parcel50,
+        scale = 0.088,
+    }
+
+    model TC_Parcel100
+    {
+        mesh = TC_Parcel100,
+        texture = TheCatalogue/TC_Parcel100,
+        scale = 0.088,
     }
 
     /* The catalogue itself. Deliberately a plain "normal" item and NOT literature:
        literature items get a Read context option and a page/boredom system we do not
        want competing with our own Buy/Sell entries on the right-click menu.
 
-       The inventory icon and the ground model are ours. StaticModel -- the open book the
-       character holds while placing an order -- is still vanilla's: it is a different
-       mesh with a different texture layout, showing a two-page spread, and the cover art
-       has no spread to put on it. */
+       The icon, the book on the ground and the book in the hands are all the artist's
+       now -- see TC_CatalogueWorld above. */
     item Catalogue
     {
         DisplayCategory = Literature,
         ItemType = base:normal,
         Weight = 0.5,
         Icon = ShopCatalogue,
-        StaticModel = Catalogue_Open,
-        WorldStaticModel = ShopCatalogueWorld,
+        StaticModel = TC_CatalogueOpen,
+        WorldStaticModel = TC_CatalogueWorld,
         Tags = base:isfirefuel;base:isfiretinder,
         FireFuelRatio = 0.25,
     }
@@ -76,17 +117,9 @@ module Catalogue
        every vanilla parcel, so the box itself never becomes the reason a delivery is
        too heavy.
 
-       All three use vanilla's extra-large parcel on the ground.
-
-       Custom meshes were built for these -- a framed crate, a tarped load on a pallet --
-       and every one of them rendered at the wrong size in game. Four different readings of
-       how Project Zomboid scales an FBX were tried and measured, and none of them held up
-       in front of the actual box on the actual tile. The meshes are gone rather than left
-       in half-working; the tiers tell themselves apart by their inventory icons, which are
-       the tier's own art and are where the difference is read anyway.
-
-       Capacity, weight, sound and icon are still per tier. Only the thing on the ground is
-       shared, and it is a parcel, which is what it should look like. */
+       Each tier has its own crate on the ground and its own icon, drawn by an artist. An
+       earlier round of generated meshes rendered at the wrong size and was pulled; what
+       made the difference this time is in the note on TC_Parcel25 above. */
     item Parcel_XXL
     {
         DisplayCategory = Container,
@@ -97,7 +130,7 @@ module Catalogue
         CloseSound = CloseParcelLarge,
         OpenSound = OpenParcelLarge,
         PutInSound = StoreItemParcelLarge,
-        WorldStaticModel = Base.Parcel_ExtraLarge,
+        WorldStaticModel = TC_Parcel25,
         Tags = base:neverempty;base:isfirefuel;base:isfiretinder,
     }
 
@@ -111,7 +144,7 @@ module Catalogue
         CloseSound = CloseParcelLarge,
         OpenSound = OpenParcelLarge,
         PutInSound = StoreItemParcelLarge,
-        WorldStaticModel = Base.Parcel_ExtraLarge,
+        WorldStaticModel = TC_Parcel50,
         Tags = base:neverempty;base:isfirefuel;base:isfiretinder,
     }
 
@@ -125,7 +158,7 @@ module Catalogue
         CloseSound = CloseParcelLarge,
         OpenSound = OpenParcelLarge,
         PutInSound = StoreItemParcelLarge,
-        WorldStaticModel = Base.Parcel_ExtraLarge,
+        WorldStaticModel = TC_Parcel100,
         Tags = base:neverempty;base:isfirefuel;base:isfiretinder,
     }
 
@@ -154,7 +187,7 @@ module Catalogue
         Icon = CardSkimmer,
         ConditionMax = 10,
         ConditionLowerChanceOneIn = 1000,
-        Tags = base:electronic,
+        Tags = base:miscelectronic,
     }
 
     /* Scrap, a battery and wire: nothing rare, because the reader is capped at ten reads
@@ -203,7 +236,7 @@ module Catalogue
         ItemType = base:normal,
         Weight = 0.1,
         Icon = BlankCD,
-        Tags = base:electronic,
+        Tags = base:miscelectronic,
     }
 
     item OnlineCatalogue
@@ -212,7 +245,7 @@ module Catalogue
         ItemType = base:normal,
         Weight = 0.1,
         Icon = OnlineCatalogue,
-        Tags = base:electronic,
+        Tags = base:miscelectronic,
     }
 
     /* The clone of a cash machine's own software.
@@ -229,7 +262,7 @@ module Catalogue
         ItemType = base:normal,
         Weight = 0.1,
         Icon = BlankCD,
-        Tags = base:electronic,
+        Tags = base:miscelectronic,
     }
 
     /* The note handling gear out of a cash machine.
@@ -249,7 +282,7 @@ module Catalogue
         ItemType = base:normal,
         Weight = 3.0,
         Icon = ATMDepositCassette,
-        Tags = base:electronic,
+        Tags = base:miscelectronic,
     }
 
     /* Burning the disc.

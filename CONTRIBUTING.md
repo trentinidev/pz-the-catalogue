@@ -192,6 +192,16 @@ still matches the installed build.
 - Every window is resizable: **measure text, never hardcode pixel offsets.** Three
   separate overflow bugs came from fixed offsets. `TC.buttonRow` and the `columnStops()`
   helpers exist for this. Remember `TC.UI.SCROLL_GUTTER` when a column is right-aligned.
+- **A mesh's size is not in its vertices alone.** An FBX also carries a `UnitScaleFactor`
+  and, per object, a node transform — translation, rotation and scale that Blender leaves
+  on the node unless "Apply Transform" was ticked. The first round of custom parcels came
+  out the wrong size four ways because only the vertices were measured. Read a new mesh
+  with `perl tools/fbx_inspect.pl` (every geometry, every node transform, the unit scale)
+  rather than `fbx_bbox.ps1` (first vertex array only), and put it through
+  `tools/fbx_normalize.pl` before it ships: every mesh in this mod is in ONE convention —
+  Y up, base at Y = 0, centred, unit scale 1, node scale 2.54 and nothing else — so a scale
+  that works for one tells you the scale for the next. Against vanilla, which uses another
+  convention, divide vanilla's scale for a same-size mesh by **30.48**.
 
 ## Parked until after 1.0
 

@@ -13,6 +13,98 @@ release behind it; everything above that line was development in the open.
 
 ---
 
+## 0.17.0-beta — 2026-12-01
+
+**A test build, not yet a release.** Everything below is wired up and checked offline; the
+scales and the open book's orientation still need a look in game, and the note at the end
+says exactly what to look for.
+
+### Added: the artist's catalogue and crates
+Hand-drawn art from an artist replaces every generated stand-in this mod had:
+
+| item | icon | on the ground | in the hands |
+|---|---|---|---|
+| The Catalogue | new | new closed book | **new open book** (was vanilla's) |
+| Parcel 25 (`Parcel_XXL`) | new | **new crate** (was vanilla's parcel) | — |
+| Parcel 50 (`Parcel_5XL`) | new | **new crate** | — |
+| Parcel 100 (`Parcel_10XL`) | new | **new pallet load** | — |
+
+The open book is the first held model the catalogue has had of its own: the old cover art
+had no two-page spread to put on vanilla's open-catalogue mesh. The artist's book keeps its
+cover, spine, fore-edge and spread on one 128 × 128 sheet, which both the closed and the
+open mesh read. A second colourway — tan instead of blue — came with it and is not wired
+up; the blue one is.
+
+### How the meshes were made to fit, without a launch
+This mod has been here before: the first custom parcels rendered the wrong size four
+different ways and were pulled. The difference this time is that the files were read
+whole rather than measured by their first vertex array.
+
+- **The books arrived in the convention the old catalogue mesh was already confirmed in**
+  — Y up, base on the ground, unit scale 1, node scale 2.54. The closed book is the width of
+  vanilla's hardback to the fourth decimal place (16.3223), so its scale is vanilla's
+  hardback scale over the 30.48 that separates the two conventions: **0.15 / 30.48 =
+  0.00492**. The open book at the same scale spreads to 3.73 of vanilla's units against
+  3.69 for vanilla's own open catalogue, which is the cross-check that the arithmetic holds.
+- **The crates did not.** Blender had left the object's own transform on the node — a
+  −90° turn, a 1.6 × 1.6 × 1.15 scale and an offset — over a unit cube centred on the
+  origin. Whether the engine applies a node transform decides whether such a box sits sunk
+  halfway into the floor or floats off to one side, and nobody can know which offline. So
+  the transform was baked into the vertices and each crate stood on the ground: the
+  question no longer has an answer that matters. One scale for all three, **0.088**, keeps
+  the artist's proportions between them and makes the 25 hold one and a quarter times the
+  volume of vanilla's 20-capacity parcel.
+- **The open book was turned a quarter turn** about the vertical. Its spread ran along the
+  opposite axis from vanilla's open catalogue, which would have put it in the hands
+  sideways.
+
+### Added: two tools for the next mesh
+- **`tools/fbx_inspect.pl`** reads a binary FBX whole: unit scale and axes, every geometry
+  with its own bounding box, every node transform, every texture path. `fbx_bbox.ps1` reads
+  only the first vertex array, which is exactly the blind spot that hid the crates'
+  transforms.
+- **`tools/fbx_normalize.pl`** rewrites a Blender export into this mod's convention. It
+  refuses to touch a file it cannot first write back **byte for byte unmodified** — all six
+  Blender files in the repo pass, including with the footer alignment recomputed by force —
+  so the only bytes it changes are the ones it meant to.
+
+### Fixed: an artist's home folders, about to be published
+Every file in the delivery carried its author's local disk path, in up to seven places per
+file: the texture, the video, and the source `.blend` in the scene info. The repo is public.
+The game never reads these paths — a model block's `texture =` line is what it uses — so
+they were cut to bare filenames, which is also all a re-import into Blender needs.
+
+### Changed: the five discs and devices are electronics the game recognises
+The card reader, the three discs and the deposit cassette were tagged `base:electronic`,
+which **is not a tag the game has ever registered** — not in 42.23 and not in the August
+jar either; it was inert from the start and the engine ignored it in silence. They now
+carry `base:miscelectronic`, vanilla's tag for pagers, calculators and headphones.
+
+That has a consequence worth knowing: it enables vanilla's **Dismantle Electronics** on
+them, a screwdriver turning each into electronics scrap. That includes the deposit cassette,
+of which there is one per cash machine and no way to make another — dismantling it by
+mistake loses it for good.
+
+### Internal
+- `tools/gen_art.ps1` and `tools/gen_parcel_art.ps1` refuse to run without
+  `-ForceOverwriteArtistArt`. Everything they write is a file the artist's work replaced,
+  and running them out of habit would have quietly put the old art back.
+- The old catalogue mesh (`ShopCatalogue.fbx`) and its texture are no longer referenced but
+  are still on disk, so going back is one line if the new book does not work out. They go
+  once the new art is confirmed in game.
+
+### What to look for in game
+1. **Console**: `[The Catalogue] 0.17.0-beta loaded`.
+2. **The catalogue on the floor** should be the size of a vanilla hardback book, lying flat.
+3. **The catalogue in the hands** while ordering should be open, facing the character. If
+   it is sideways, the quarter turn went the wrong way round; if it reads upside down, it
+   wants the other quarter.
+4. **A delivery of each size**: the crates should sit on the floor — not sunk, not floating
+   — with the 25 a little bigger than a vanilla large parcel and the 100 a pallet load that
+   still fits on one tile.
+
+---
+
 ## 0.16.1-beta — 2026-12-01
 
 Brought up to **Project Zomboid 42.23.0 RC1**, the pre-release branch. The patch notes

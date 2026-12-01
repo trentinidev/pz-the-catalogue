@@ -19,6 +19,18 @@
 # Sources live in art/, so this is reproducible from a clean clone rather than from
 # whatever happens to be in someone's Downloads folder.
 
+# SUPERSEDED. Since 0.17.0 every icon and world texture this script writes has been
+# replaced by hand-drawn art from an artist, installed by hand into 42/media/textures.
+# Running it would overwrite that art with the old generated versions, so it refuses
+# unless told explicitly that this is what is wanted. Kept, not deleted, because the
+# old art in art/ is still the user's and this is how it was built.
+param([switch]$ForceOverwriteArtistArt)
+if (-not $ForceOverwriteArtistArt) {
+    Write-Host "Refusing: the outputs of this script are now hand-drawn art and would be overwritten."
+    Write-Host "Re-run with -ForceOverwriteArtistArt only if replacing the artist's work is the point."
+    exit 1
+}
+
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = "Stop"
 

@@ -4,7 +4,7 @@ A buy/sell mod for **Project Zomboid Build 42** (42.20+).
 
 [![checks](https://github.com/trentinidev/pz-the-catalogue/actions/workflows/checks.yml/badge.svg)](https://github.com/trentinidev/pz-the-catalogue/actions/workflows/checks.yml)
 
-> **Alpha — 0.16.1, single-player.** Pre-1.0 deliberately: it works and it is played,
+> **Alpha — 0.17.0, single-player.** Pre-1.0 deliberately: it works and it is played,
 > but parts of it have never been exercised, and it is not on the Workshop yet.
 > [Releases](https://github.com/trentinidev/pz-the-catalogue/releases) has the installable
 > build. [What to expect](#what-to-expect) sets out the limits before you install.
@@ -632,19 +632,28 @@ five categories are still refused wholesale, all of them engine states: `Hidden`
 
 ## Art
 
-`art/` holds the source renders, so the generated assets can be rebuilt from a clean
-clone rather than from whatever happens to be in someone's Downloads folder.
+**The catalogue and the three delivery crates are hand-drawn**, by an artist, since
+0.17.0: the inventory icons, the book on the ground, the book open in the hands, and a
+crate per tier on the ground. They replaced generated stand-ins.
+
+What the artist delivers is a Blender export, and a Blender export is not yet a Project
+Zomboid mesh. **`tools/fbx_normalize.pl`** turns one into the other: it bakes Blender's
+leftover object transform into the vertices, stands the mesh on Y = 0, puts it into the
+one convention every mesh in this mod shares, and cuts the artist's local disk paths out of
+the file. Each model block in `42/media/scripts/thecatalogue.txt` explains its scale, and
+the arithmetic behind it — the first round of custom meshes came out the wrong size in
+four different ways, and the reason turned out to be the node transform and the unit
+scale, not the vertices.
 
 ```sh
-powershell -ExecutionPolicy Bypass -File tools\gen_art.ps1          # the catalogue
-powershell -ExecutionPolicy Bypass -File tools\gen_parcel_art.ps1   # the three parcels
+perl tools/fbx_inspect.pl some.fbx                         # what is really in the file
+perl tools/fbx_normalize.pl in.fbx out.fbx [--spin-y 90]   # make it a mod mesh
+perl tools/fbx_normalize.pl --roundtrip some.fbx           # prove the writer is exact
 ```
 
-**No custom meshes.** Three were built for the parcel tiers -- a framed crate, a tarped
-load on a pallet -- and every one rendered at the wrong size in game. Four readings of how
-Project Zomboid scales an FBX were tried and measured; none survived contact with the box
-on the tile. The parcels wear vanilla's extra-large model and are told apart by their
-icons.
+`art/` still holds the older generated art and `tools/gen_art.ps1` / `gen_parcel_art.ps1`
+still build it, but both now refuse to run unless told to: their outputs are the files the
+artist's work replaced.
 
 ## Checks
 
