@@ -423,8 +423,8 @@ function TC.buildIndex()
                 category = "Furniture",
                 module   = "Base",
                 weight   = row.w or 0,
-                -- Every piece shares the Moveable icon, because that is the icon the
-                -- game itself draws for one in an inventory.
+                -- The icon is NOT taken from this script: Base.Moveable's is the
+                -- question mark. TC.entryIcon draws the piece's own tile instead.
                 script   = moveableScript,
             }
         end
@@ -454,7 +454,10 @@ end
      scrolls through rather than landing all at once on the loading of the window. ]]
 function TC.entryIcon(e)
     if e.icon == nil then
-        if e.script then
+        local sprite = TC.furnitureSprite(e.fullType)
+        if sprite then
+            e.icon = TC.furnitureIcon(sprite) or false
+        elseif e.script then
             e.icon = e.script:getNormalTexture() or false
         else
             e.icon = false        -- false, not nil, so we never retry a failed lookup
@@ -462,6 +465,23 @@ function TC.entryIcon(e)
     end
     if e.icon == false then return nil end
     return e.icon
+end
+
+--[[ The picture of a piece of furniture: its own tile, not the Moveable's icon.
+
+     Every one of the 1,114 pieces used to borrow Base.Moveable's icon, on the belief that
+     it was "the icon the game itself draws for a moveable in an inventory". It is not.
+     Base.Moveable's script icon is `default` -- the blue question mark -- and the game
+     never shows it for a real piece, because a picked-up moveable draws its own tile. So a
+     third of the shelf on any given day was a column of question marks.
+
+     getTexture with the sprite name is how vanilla draws a tile anywhere outside the
+     world (the build menu, the moveable info window, the mannequin and light-switch
+     panels). The tile is tall and the cell is square; drawTextureScaledAspect, which every
+     list here already uses, fits it without distortion. ]]
+function TC.furnitureIcon(sprite)
+    if not sprite then return nil end
+    return getTexture(sprite)
 end
 
 --[[ Would the counter refuse this entry as perishable? Resolved on first ask, and kept.
@@ -506,16 +526,18 @@ function TC.iconFor(fullType)
 
     if iconCache[fullType] == nil then
         -- Furniture has no script item of its own to ask -- "Moveables.<sprite>" is an
-        -- address, not an entry in the script manager -- so it borrows the icon the
-        -- game draws for a moveable in an inventory, which is the same picture the buy
-        -- window shows for it.
-        local ask = TC.furnitureSprite(fullType) and "Base.Moveable" or fullType
-
-        local ok, tex = pcall(function()
-            local script = getScriptManager():FindItem(ask)
-            return script and script:getNormalTexture() or false
-        end)
-        iconCache[fullType] = (ok and tex) or false
+        -- address, not an entry in the script manager -- so it shows its own tile, the
+        -- same picture the buy window shows for it. See TC.furnitureIcon.
+        local sprite = TC.furnitureSprite(fullType)
+        if sprite then
+            iconCache[fullType] = TC.furnitureIcon(sprite) or false
+        else
+            local ok, tex = pcall(function()
+                local script = getScriptManager():FindItem(fullType)
+                return script and script:getNormalTexture() or false
+            end)
+            iconCache[fullType] = (ok and tex) or false
+        end
     end
 
     if iconCache[fullType] == false then return nil end

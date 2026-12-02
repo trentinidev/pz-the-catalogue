@@ -623,6 +623,8 @@ function TC_BuyWindow:startPurchase(rush)
         return
     end
 
+    TC.warn("buy: queueing order for %s x %s ($%s%s)", tostring(self.quantity), tostring(entry.fullType),
+            tostring(total), rush and ", rush" or "")
     self:setMessage(getText("IGUI_TC_Ordering"), false)
     ISTimedActionQueue.add(TC_OrderAction:new(self.player, self,
                                               { entry = entry, qty = self.quantity, rush = rush }, seconds))
@@ -699,6 +701,7 @@ function TC_BuyWindow:onOrderComplete(payload)
          charge still to come. ]]
     if not rush then
         local order = TC.placeOrder(player, lines, total, TC.onlineAccount(self.playerNum))
+        TC.warn("buy: order placed, %s x %s, due in %s h", tostring(qty), tostring(entry.fullType), tostring(TC.hoursLeft(order)))
         self:setMessage(getText("IGUI_TC_OrderPlaced", qty, entry.name,
                                 TC.etaPhrase(TC.hoursLeft(order))), false)
         return

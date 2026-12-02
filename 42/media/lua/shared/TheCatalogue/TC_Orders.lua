@@ -32,7 +32,17 @@ local ORDERS_KEY = "TheCatalogue_Orders"
      The first five are vanilla. The last three are ours, and they exist because
      vanilla's largest box holds 20 while a single generator weighs 40 -- without them
      the heaviest goods in the catalogue could not be packed at all. See
-     media/scripts/thecatalogue.txt. ]]
+     media/scripts/thecatalogue.txt.
+
+     THE ENGINE HAS THE LAST WORD ON SIZE, and it used to be ignored here. A container
+     that is itself an item is capped by the game at 50 minus the item's own weight --
+     read straight out of ItemContainer.getCapacity and InventoryContainer.setCapacity in
+     42.23's jar. These tiers were declared 25, 50 and 100; the game made the last two 49,
+     and this table went on believing 100. So a big order was packed with up to a hundred
+     kilos into a box that holds 49 and arrived over capacity: a crate that nothing could
+     be put back into once something was taken out. The declared numbers are honest now,
+     and capOf below asks the engine anyway, so editing the script back to 100 cannot
+     reopen this. ]]
 local PARCELS = {
     { type = "Base.Parcel_ExtraSmall", cap = 1 },
     { type = "Base.Parcel_Small",      cap = 2 },
@@ -40,11 +50,38 @@ local PARCELS = {
     { type = "Base.Parcel_Large",      cap = 10 },
     { type = "Base.Parcel_ExtraLarge", cap = 20 },
     { type = "Catalogue.Parcel_XXL",   cap = 25 },
-    { type = "Catalogue.Parcel_5XL",   cap = 50 },
-    { type = "Catalogue.Parcel_10XL",  cap = 100 },
+    { type = "Catalogue.Parcel_5XL",   cap = 37 },
+    { type = "Catalogue.Parcel_10XL",  cap = 49 },
 }
 
-local LARGEST_CAP = PARCELS[#PARCELS].cap
+--[[ What a parcel type will REALLY hold, asked of the engine once and remembered.
+
+     One instance per type for the life of the session -- eight objects, ever -- and the
+     answer is the capacity the game enforces after every clamp it applies, which is the
+     only number worth packing against. Falls back to the declared figure if the type
+     cannot be built, which is no worse than before. ]]
+local realCap = {}
+
+local function capOf(p)
+    local c = realCap[p.type]
+    if c == nil then
+        c = p.cap
+        local item = instanceItem(p.type)
+        local inv = item and TC.contentsOf(item)
+        if inv then
+            local engine = inv:getCapacity()
+            if type(engine) == "number" and engine > 0 and engine < c then
+                TC.warn("%s holds %s, not the %s declared -- packing to the engine's figure",
+                        p.type, tostring(engine), tostring(c))
+                c = engine
+            end
+        end
+        realCap[p.type] = c
+    end
+    return c
+end
+
+local function largestCap() return capOf(PARCELS[#PARCELS]) end
 
 -- ---------------------------------------------------------------------------
 -- The store
@@ -245,7 +282,7 @@ end
 
 local function smallestParcelFor(weight)
     for _, p in ipairs(PARCELS) do
-        if p.cap >= weight then return p end
+        if capOf(p) >= weight then return p end
     end
     return PARCELS[#PARCELS]
 end
@@ -300,14 +337,14 @@ function TC.packAndDrop(player, lines)
     local i = 1
 
     while i <= #units do
-        if units[i].weight > LARGEST_CAP then
+        if units[i].weight > largestCap() then
             dropOne(square, units[i].fullType)
             looseCount = looseCount + 1
             i = i + 1
         else
             local remaining = 0
             for j = i, #units do
-                if units[j].weight <= LARGEST_CAP then remaining = remaining + units[j].weight end
+                if units[j].weight <= largestCap() then remaining = remaining + units[j].weight end
             end
 
             local spec   = smallestParcelFor(remaining)
@@ -324,8 +361,8 @@ function TC.packAndDrop(player, lines)
             local inv, used = parcel:getInventory(), 0
             while i <= #units do
                 local u = units[i]
-                if u.weight > LARGEST_CAP then break end
-                if used + u.weight > spec.cap then break end
+                if u.weight > largestCap() then break end
+                if used + u.weight > capOf(spec) then break end
                 local made = TC.createItem(u.fullType)
                 if made then inv:AddItem(made) else dropOne(square, u.fullType) end
                 used = used + u.weight

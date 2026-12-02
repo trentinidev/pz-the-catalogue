@@ -72,6 +72,19 @@ function TC.applyMessageBehaviour(cls)
         self.message = text
         self.messageIsError = isError and true or false
         self.messageAt = getTimestampMs()
+
+        --[[ Every refusal goes to the console as well as to the window.
+
+             A status line that clears itself after six seconds is right for the player
+             and useless for a bug report. "I can't buy anything" arrived with a console
+             that said nothing at all, because every reason a purchase can be refused --
+             out of stock, the weekly allowance, money, a lapsed shelf -- was only ever
+             written to a line on screen that had gone by the time anyone looked. A
+             refusal is exactly the thing a report needs, so it is always printed, not
+             gated behind DebugLogging. Successes stay on screen only. ]]
+        if isError and text then
+            TC.warn("%s: %s", tostring(cls.Type or "window"), tostring(text))
+        end
     end
 
     --[[ The message if it is still fresh, nil once it has aged out. Clears the stored

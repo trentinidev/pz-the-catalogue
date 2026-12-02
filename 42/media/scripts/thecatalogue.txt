@@ -119,7 +119,17 @@ module Catalogue
 
        Each tier has its own crate on the ground and its own icon, drawn by an artist. An
        earlier round of generated meshes rendered at the wrong size and was pulled; what
-       made the difference this time is in the note on TC_Parcel25 above. */
+       made the difference this time is in the note on TC_Parcel25 above.
+
+       WHY 25, 37 AND 49, AND NOT 25, 50 AND 100. A container that is itself an item can
+       hold at most 50 minus its own weight -- that is the engine's rule, in
+       ItemContainer.getCapacity and InventoryContainer.setCapacity, and nothing a script
+       says gets past it. At a weight of 1.0 that is 49. These were declared 50 and 100
+       and both came out as 49 in game (63 on screen for an Organized character, who gets
+       1.3 times), so the "100" crate was the same box as the "50" one with a different
+       picture on it. 49 is the honest top, and 37 sits between it and the 25. A bigger
+       delivery than 49 kilos goes out as more than one crate, which TC_Orders already
+       does. */
     item Parcel_XXL
     {
         DisplayCategory = Container,
@@ -140,7 +150,7 @@ module Catalogue
         ItemType = base:container,
         Weight = 1.0,
         Icon = Parcel5XL,
-        Capacity = 50,
+        Capacity = 37,
         CloseSound = CloseParcelLarge,
         OpenSound = OpenParcelLarge,
         PutInSound = StoreItemParcelLarge,
@@ -154,7 +164,7 @@ module Catalogue
         ItemType = base:container,
         Weight = 1.0,
         Icon = Parcel10XL,
-        Capacity = 100,
+        Capacity = 49,
         CloseSound = CloseParcelLarge,
         OpenSound = OpenParcelLarge,
         PutInSound = StoreItemParcelLarge,

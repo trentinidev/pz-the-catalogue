@@ -4,7 +4,7 @@ A buy/sell mod for **Project Zomboid Build 42** (42.20+).
 
 [![checks](https://github.com/trentinidev/pz-the-catalogue/actions/workflows/checks.yml/badge.svg)](https://github.com/trentinidev/pz-the-catalogue/actions/workflows/checks.yml)
 
-> **Alpha — 0.17.0, single-player.** Pre-1.0 deliberately: it works and it is played,
+> **Alpha — 0.17.1, single-player.** Pre-1.0 deliberately: it works and it is played,
 > but parts of it have never been exercised, and it is not on the Workshop yet.
 > [Releases](https://github.com/trentinidev/pz-the-catalogue/releases) has the installable
 > build. [What to expect](#what-to-expect) sets out the limits before you install.

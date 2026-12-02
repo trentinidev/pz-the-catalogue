@@ -16,7 +16,19 @@ TC_OrderAction = ISBaseTimedAction:derive("TC_OrderAction")
 
 function TC_OrderAction:isValid()
     -- The catalogue has to still be on the player and the window still open.
-    return TheCatalogue.hasCatalogue(self.character) and self.window ~= nil
+    local ok = TheCatalogue.hasCatalogue(self.character) and self.window ~= nil
+
+    --[[ Said out loud when it fails. An invalid action is stopped by the engine with no
+         message of its own, so an order that died here looked from the outside exactly
+         like an order that was never placed -- which is the one thing a bug report about
+         buying cannot tell apart. Once per action, not once per tick. ]]
+    if not ok and not self.reportedInvalid then
+        self.reportedInvalid = true
+        TheCatalogue.warn("order action stopped: catalogue on person = %s, window = %s",
+                          tostring(TheCatalogue.hasCatalogue(self.character)),
+                          tostring(self.window ~= nil))
+    end
+    return ok
 end
 
 --[[ A page flip partway through, once.
@@ -43,12 +55,17 @@ end
      same animation vanilla uses for a book or for writing a note, which is exactly
      what placing an order is. ]]
 function TC_OrderAction:start()
+    TheCatalogue.warn("order action started (%s ticks)", tostring(self.maxTime))
     self:setActionAnim(CharacterActionAnims.Read)
     self.character:reportEvent("EventRead")
     TheCatalogue.playSound(self.character, "orderOpen")
 end
 
 function TC_OrderAction:stop()
+    -- Interrupted orders are the other silent failure: moving, being hit, or the engine
+    -- cancelling the action all land here and used to leave nothing in the console.
+    TheCatalogue.warn("order action interrupted at %s%%",
+                      tostring(math.floor((self:getJobDelta() or 0) * 100 + 0.5)))
     ISBaseTimedAction.stop(self)
     TheCatalogue.playSound(self.character, "orderCancel")
     if self.window and self.window.onOrderCancelled then
@@ -57,6 +74,7 @@ function TC_OrderAction:stop()
 end
 
 function TC_OrderAction:perform()
+    TheCatalogue.warn("order action completed")
     -- The pen goes down before the window is told, so the sound lands with the action
     -- finishing rather than after whatever the callback decides to do.
     TheCatalogue.playSound(self.character, "orderSign")

@@ -300,6 +300,7 @@ function TC_CartWindow:startCheckout(rush)
         return
     end
 
+    TC.warn("cart: queueing checkout of %s line(s) ($%s%s)", tostring(#cart), tostring(due), rush and ", rush" or "")
     self:setMessage(getText("IGUI_TC_Ordering"), false)
     ISTimedActionQueue.add(TC_OrderAction:new(self.player, self, { rush = rush }, seconds))
 end

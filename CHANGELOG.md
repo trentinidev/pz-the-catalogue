@@ -13,6 +13,55 @@ release behind it; everything above that line was development in the open.
 
 ---
 
+## 0.17.1-beta — 2026-12-01
+
+The first round of testing the artist's build, on 42.23.0 RC1. Three defects found and
+fixed, and one — buying — not yet explained, made explainable instead.
+
+### Fixed: the "100" crate held 49, and deliveries could overfill it
+The crates read **32, 63 and 63** in game for a character with the Organized trait, which
+gives 1.3 times. Read out of 42.23's jar, the engine caps any container that is itself an
+item at **50 minus the item's own weight** — `ItemContainer.getCapacity` clamps to 50,
+`InventoryContainer.setCapacity` checks against 50 − weight — so at a weight of 1.0 the
+ceiling is 49. Declared 50 and 100, both came out as 49: the top two tiers were the same
+box with different pictures on them.
+
+Worse, the delivery packer still believed 100. A big order went into a crate that holds 49
+with up to a hundred kilos in it, and arrived **over capacity** — a box nothing could be
+put back into once something was taken out.
+
+- The tiers are **25, 37 and 49** now, and named for what they hold.
+- The packer asks the engine what each parcel really holds, once per type, and packs to
+  that. Editing the script back to a number the game will not honour cannot reopen this;
+  it prints a warning and packs to the real figure. Orders over 49 kilos already went out
+  as more than one crate, so nothing is lost.
+
+### Fixed: every piece of furniture showed a question mark
+Furniture borrowed `Base.Moveable`'s icon, in the belief that it was what the game draws
+for a moveable in an inventory. Its icon is `default` — the blue question mark — and the
+game never shows it for a real piece, because a picked-up moveable draws its own tile. On a
+day's shelf that was about a fifth of the list. Each piece now shows its own tile, fetched
+with `getTexture(sprite)` the same way vanilla's build menu and moveable windows draw one.
+
+### Not yet fixed: buying fails in silence
+A test showed no purchase completing — the save holds no history and no order with goods
+in it — and the console said nothing at all about the mod. That silence was a defect of its
+own: every reason a purchase can be refused was only ever written to a status line that
+clears itself after six seconds.
+
+So every refusal now also goes to the console, permanently and regardless of
+`DebugLogging`, and the order action reports when it is queued, started, interrupted,
+stopped as invalid, and completed. One more attempt to buy will show exactly where it
+stops. The code path itself was read end to end, against 42.23's own timed-action queue,
+without finding a fault, which is why this is a measurement and not a guess.
+
+### Noted, not a defect
+`Sells back for $27` on a $90 item is 30%, not 10%: that save was made from a sandbox
+preset carrying the old `SellRatio` of 0.3 and `PriceMultiplier` of 1.0. The mod reads the
+save's settings and is right to.
+
+---
+
 ## 0.17.0-beta — 2026-12-01
 
 **A test build, not yet a release.** Everything below is wired up and checked offline; the
