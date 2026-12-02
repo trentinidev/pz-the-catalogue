@@ -37,7 +37,12 @@ local function moveablesOn(worldobjects)
     local found, seen = {}, {}
 
     for _, obj in ipairs(worldobjects) do
-        local ok, props = pcall(function() return ISMoveableSpriteProps.fromObject(obj) end)
+        -- A delivery crate is packaging the company handed over for nothing; selling it
+        -- back would be free money for every big order. See TC_Crate.lua.
+        local ok, props = false, nil
+        if not TC.isDeliveryCrate(obj) then
+            ok, props = pcall(function() return ISMoveableSpriteProps.fromObject(obj) end)
+        end
 
         if ok and props and props.isMoveable and props.spriteName and not seen[props.spriteName] then
             seen[props.spriteName] = true

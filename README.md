@@ -4,7 +4,7 @@ A buy/sell mod for **Project Zomboid Build 42** (42.20+).
 
 [![checks](https://github.com/trentinidev/pz-the-catalogue/actions/workflows/checks.yml/badge.svg)](https://github.com/trentinidev/pz-the-catalogue/actions/workflows/checks.yml)
 
-> **Alpha — 0.17.1, single-player.** Pre-1.0 deliberately: it works and it is played,
+> **Alpha — 0.17.2, single-player.** Pre-1.0 deliberately: it works and it is played,
 > but parts of it have never been exercised, and it is not on the Workshop yet.
 > [Releases](https://github.com/trentinidev/pz-the-catalogue/releases) has the installable
 > build. [What to expect](#what-to-expect) sets out the limits before you install.
@@ -140,6 +140,14 @@ leaves immediately; when the lead time is up a window opens to say what has turn
 and the parcels are set down at your feet only when you press **Receive**. Closing that
 window is not refusing the delivery — it waits, through a save and a reload, until you
 collect it from the rail's Delivery entry, or the catalogue's right-click menu.
+
+Goods come packed by weight: vanilla's small parcels for small orders, then the mod's own
+**Parcel - 20** and **Parcel - 50**, both ordinary items you can pick up and carry. A load
+over 50 arrives in a **Parcel - 100 delivery crate** set down on the floor beside you —
+the game caps any container you can carry at 50, so the biggest tier is a crate you open
+where it stands rather than a box you pick up. The crate is collected by the company the
+moment you have emptied it, so it is never yours to sell back. If there is no free spot
+beside you, the load arrives in 50s instead.
 
 How long an order takes is mostly about **bulk**, and bulk compounds: one pistol round
 is about twenty minutes, a hundred of them about two and a half hours, a crate of

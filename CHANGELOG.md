@@ -13,6 +13,20 @@ release behind it; everything above that line was development in the open.
 
 ---
 
+## 0.17.2-beta — 2026-12-01
+
+### Changed: the delivery tiers are 20, 50 and 100, as named
+- **Parcel - 20** and **Parcel - 50** are carryable items. The 50 weighs nothing, because the engine cuts an item container to 50 minus its own weight as the script is read (`Item.DoParam`), and that is the only way to keep the whole 50.
+- **Parcel - 100 is a delivery crate on the floor**, `TC_Crate.lua`. No item can hold more than 50 -- `ItemContainer.getCapacity` clamps every one -- but a world container can hold 100, and the capacity is saved with the object. It is set down on a free square beside the player, never through a wall, and is not thumpable.
+- **The crate is collected the instant it is empty** (on `OnContainerUpdate`, with a per-minute backstop), and selling it where it stands is refused. Every crate tile is furniture the catalogue buys, so a crate that lingered would have been free money for every big order.
+- No free square: the load arrives in 50s, exactly as before.
+- `Parcel_10XL` stays defined for saves that already hold one, at 50, and says so.
+
+### Internal
+- `tools/tests/packing.lua` loads the real packer against a fake engine that enforces the real capacity caps: 28 assertions, including 300 random orders with zero to three crates available -- nothing lost, nothing overfull, always terminates.
+
+---
+
 ## 0.17.1-beta — 2026-12-01
 
 The first round of testing the artist's build, on 42.23.0 RC1. Three defects found and

@@ -40,18 +40,25 @@ local ORDERS_KEY = "TheCatalogue_Orders"
      42.23's jar. These tiers were declared 25, 50 and 100; the game made the last two 49,
      and this table went on believing 100. So a big order was packed with up to a hundred
      kilos into a box that holds 49 and arrived over capacity: a crate that nothing could
-     be put back into once something was taken out. The declared numbers are honest now,
-     and capOf below asks the engine anyway, so editing the script back to 100 cannot
-     reopen this. ]]
+     be put back into once something was taken out. capOf below asks the engine what each
+     type really holds, so editing a script to a number the game will not honour cannot
+     reopen this.
+
+     THE TIERS ARE 20, 50 AND 100. The 20 and the 50 are items. The 50 weighs nothing so
+     that the engine's "50 minus its own weight" leaves it the whole 50. The 100 cannot be
+     an item at all, so it is not in this table: it is the delivery crate, a world object
+     stood beside the character, and TC.packAndDrop reaches for it first whenever a load
+     is more than 50. Vanilla's Parcel_ExtraLarge is left out because it also holds 20 and
+     would win the tie, and the 20 that should arrive is the one drawn for this mod.
+     Parcel_10XL is still defined, for saves that already hold one, but nothing packs
+     into it any more. ]]
 local PARCELS = {
     { type = "Base.Parcel_ExtraSmall", cap = 1 },
     { type = "Base.Parcel_Small",      cap = 2 },
     { type = "Base.Parcel_Medium",     cap = 5 },
     { type = "Base.Parcel_Large",      cap = 10 },
-    { type = "Base.Parcel_ExtraLarge", cap = 20 },
-    { type = "Catalogue.Parcel_XXL",   cap = 25 },
-    { type = "Catalogue.Parcel_5XL",   cap = 37 },
-    { type = "Catalogue.Parcel_10XL",  cap = 49 },
+    { type = "Catalogue.Parcel_XXL",   cap = 20 },
+    { type = "Catalogue.Parcel_5XL",   cap = 50 },
 }
 
 --[[ What a parcel type will REALLY hold, asked of the engine once and remembered.
@@ -336,12 +343,53 @@ function TC.packAndDrop(player, lines)
     local parcelCount, looseCount = 0, 0
     local i = 1
 
+    --[[ The delivery crate, for anything an item parcel cannot hold.
+
+         Item parcels stop at 50 -- the engine's ceiling -- so a load bigger than that, or a
+         single piece heavier than 50, goes into a crate stood on the floor beside the
+         character, which holds 100 (TC_Crate.lua). Tried only while there is somewhere to
+         put one: the first time no free square is found, the packer stops asking and does
+         what it always did, item parcels and anything heavier set down loose. ]]
+    local crateOK = true
+
     while i <= #units do
-        if units[i].weight > largestCap() then
+        local ceiling = crateOK and TC.CRATE_CAP or largestCap()
+        local packedCrate = false
+
+        -- A load that only a crate can carry, packed into one before anything else.
+        if crateOK and units[i].weight <= TC.CRATE_CAP then
+            local remaining = 0
+            for j = i, #units do
+                if units[j].weight <= TC.CRATE_CAP then remaining = remaining + units[j].weight end
+            end
+            if remaining > largestCap() or units[i].weight > largestCap() then
+                local crate = TC.placeDeliveryCrate(player)
+                if crate then
+                    local used = 0
+                    while i <= #units do
+                        local u = units[i]
+                        if u.weight > TC.CRATE_CAP or used + u.weight > TC.CRATE_CAP then break end
+                        local made = TC.createItem(u.fullType)
+                        if made then crate:AddItem(made) else dropOne(square, u.fullType) end
+                        used = used + u.weight
+                        i = i + 1
+                    end
+                    parcelCount = parcelCount + 1
+                    packedCrate = true
+                else
+                    crateOK = false
+                    ceiling = largestCap()
+                end
+            end
+        end
+
+        if packedCrate then
+            -- the crate took what it could; go round again for the rest
+        elseif units[i] and units[i].weight > ceiling then
             dropOne(square, units[i].fullType)
             looseCount = looseCount + 1
             i = i + 1
-        else
+        elseif units[i] then
             local remaining = 0
             for j = i, #units do
                 if units[j].weight <= largestCap() then remaining = remaining + units[j].weight end
